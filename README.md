@@ -7,14 +7,14 @@ Gitの差分とGitHub Issueのコンテキストを理解し、多角的な視�
 
 ## 機能
 
-### 1. マルチLLMレビュー (`src/review_all.py`)
+### 1. マルチLLMレビュー (`llm-review`)
 - **複数のAIレビュアー:** Gemini (Pro/Flash), GitHub Copilot CLI, OpenAI Codex (via CLI) を並行実行。
 - **スマートな差分取得:** 大規模な差分は自動的に要約し、ロックファイルやバイナリを除外。
 - **コンテキスト認識:** 現在のブランチに関連するGitHub Issueの内容を自動取得 (`gh` CLI使用) し、仕様との整合性を確認。
 - **自動モード選択:** 変更ファイル数や重要度（`core`, `security` 等）に応じて、シングルレビュアーか総力戦（全レビュアー）かを自動判断。
 - **レートリミット対策:** API制限時に自動でフォールバックモデルに切り替え。
 
-### 2. 自動修正ループ (`src/auto_fix_loop.py`)
+### 2. 自動修正ループ (`llm-fix`)
 - **Review-Fix-Verify サイクル:** レビューを実行し、重大な指摘があれば修正を試みるループを自動で回します。
 - **ロールプレイ戦略:** ループ回数に応じてAIの役割（Role）を動的に変更し、解決率を高めます。
     1. **Efficiency Engineer:** 効率重視の最小修正。
@@ -120,11 +120,14 @@ llm-fix --fixer gemini3pro -- -b develop -i 123 --red-team
 ## ディレクトリ構造
 
 ```
-src/
-├── core/            # 基盤モジュール (Git, GitHub, LLMアクセス)
-├── services/        # ビジネスロジック (レビュー, 修正ループ)
-├── cli/             # CLIエントリーポイント
-├── review_all.py    # 後方互換用スクリプト
-└── auto_fix_loop.py # 後方互換用スクリプト
+src/multi_llm_reviewer/
+├── cli/             # CLIエントリーポイント (llm-review / llm-fix)
+├── core/            # 基盤モジュール (設定, Git, GitHub, LLMアクセス, ローカルLLM)
+├── services/        # ビジネスロジック (事前チェック, レビュー, 修正ループ)
+└── prompts/         # レビュー・修正用プロンプト
 tests/               # 各モジュールの単体・結合テスト
 ```
+
+## ライセンス
+
+[MIT](LICENSE)
